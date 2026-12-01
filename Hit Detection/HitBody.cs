@@ -17,7 +17,7 @@ namespace Shears.HitDetection
         private GameObject owner;
 
         [SerializeField]
-        private LayerMask collisionMask = -1;
+        private LayerMask collisionMask = 1;
 
         [SerializeField]
         private UpdateMode updateMode;
@@ -43,6 +43,38 @@ namespace Shears.HitDetection
         private readonly List<HurtBody> foundBodies = new();
         private readonly Dictionary<HurtBody, MappedHit> finalHits = new();
 
+        public GameObject Owner
+        {
+            get => owner;
+            set => owner = value;
+        }
+        public LayerMask CollisionMask
+        {
+            get => collisionMask;
+            set => collisionMask = value;
+        }
+        public UpdateMode UpdatingMode
+        {
+            get => updateMode;
+            set => updateMode = value;
+        }
+        public bool IsUnblockable
+        {
+            get => isUnblockable;
+            set => isUnblockable = value;
+        }
+        public bool AllowMultiHits
+        {
+            get => allowMultiHits;
+            set => allowMultiHits = value;
+        }
+        public float MultiHitDelay
+        {
+            get => multiHitDelay;
+            set => multiHitDelay = value;
+        }
+        public IReadOnlyList<HitShape> Shapes => shapes;
+        public IReadOnlyList<HurtBody> IgnoreList => ignoreList;
         public HitSubdata[] Subdata { get; set; } = Array.Empty<HitSubdata>();
 
         public event Action Enabled;
@@ -62,20 +94,70 @@ namespace Shears.HitDetection
             public HitShape SourceShape { get; }
             public Vector3 HitPoint { get; }
             public Vector3 HitNormal { get; }
+            public float HitDistance { get; }
             public bool IsBlocked { get; }
 
             public MappedHit(
                 HitShape sourceShape,
                 Vector3 hitPoint,
                 Vector3 hitNormal,
+                float hitDistance,
                 bool isBlocked
             )
             {
                 SourceShape = sourceShape;
                 HitPoint = hitPoint;
                 HitNormal = hitNormal;
+                HitDistance = hitDistance;
                 IsBlocked = isBlocked;
             }
+        }
+
+        private void Reset()
+        {
+            if (transform.parent == null)
+                owner = gameObject;
+            else
+                owner = transform.parent.gameObject;
+        }
+
+        private void OnValidate()
+        {
+            if (Application.isPlaying)
+                return;
+
+            foreach (var shape in shapes)
+            {
+                if (shape != null)
+                    shape.Body = this;
+            }
+        }
+
+        private void Awake()
+        {
+            foreach (var shape in shapes)
+            {
+                if (shape != null)
+                    shape.Body = this;
+            }
+        }
+
+        private void OnEnable()
+        {
+            __AutoOnEnable();
+
+            ClearHits();
+
+            Enabled?.Invoke();
+        }
+
+        private void OnDisable()
+        {
+            __AutoOnDisable();
+
+            ClearHits();
+
+            Disabled?.Invoke();
         }
 
         private void Update()
@@ -94,29 +176,9 @@ namespace Shears.HitDetection
             DetectHits();
         }
 
-        [ContextMenu("Enable")]
-        public void Enable()
-        {
-            if (enabled)
-                return;
+        public void Enable() => enabled = true;
 
-            ClearHits();
-
-            enabled = true;
-            Enabled?.Invoke();
-        }
-
-        [ContextMenu("Disable")]
-        public void Disable()
-        {
-            if (!enabled)
-                return;
-
-            ClearHits();
-
-            enabled = false;
-            Disabled?.Invoke();
-        }
+        public void Disable() => enabled = false;
 
         public void DetectHits()
         {
@@ -158,7 +220,14 @@ namespace Shears.HitDetection
                         continue;
                     }
 
-                    var hitData = new HitData(shape, hit.HitPoint, hit.HitNormal, Subdata);
+                    var hitData = new HitData(
+                        shape,
+                        hurtBody,
+                        hit.HitPoint,
+                        hit.HitNormal,
+                        hit.Distance,
+                        Subdata
+                    );
 
                     if (!isUnblockable && hurtBody.CanBlock(hitData))
                     {
@@ -167,7 +236,13 @@ namespace Shears.HitDetection
                     }
 
                     if (!finalHits.ContainsKey(hurtBody))
-                        finalHits[hurtBody] = new(shape, hit.HitPoint, hit.HitNormal, isBlocked);
+                        finalHits[hurtBody] = new(
+                            shape,
+                            hit.HitPoint,
+                            hit.HitNormal,
+                            hit.Distance,
+                            isBlocked
+                        );
                 }
 
                 sweepResult.Dispose();
@@ -186,7 +261,14 @@ namespace Shears.HitDetection
         {
             foreach (var (hurtBody, hit) in finalHits)
             {
-                var hitData = new HitData(hit.SourceShape, hit.HitPoint, hit.HitNormal, Subdata);
+                var hitData = new HitData(
+                    hit.SourceShape,
+                    hurtBody,
+                    hit.HitPoint,
+                    hit.HitNormal,
+                    hit.HitDistance,
+                    Subdata
+                );
 
                 if (hit.IsBlocked)
                 {

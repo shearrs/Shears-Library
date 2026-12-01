@@ -10,7 +10,16 @@ namespace Shears.HitDetection
         [SerializeField]
         private bool drawGizmos = true;
 
+        [Header("Hit Shape")]
+        [SerializeField, ReadOnly]
+        private HitBody body;
+
         protected bool ShouldDrawGizmos => drawGizmos;
+        public HitBody Body
+        {
+            get => body;
+            internal set => body = value;
+        }
 
         public abstract SweepResult Sweep(in SweepContext context);
 

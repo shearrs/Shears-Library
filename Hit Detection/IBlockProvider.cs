@@ -1,9 +1,7 @@
-using UnityEngine;
-
 namespace Shears.HitDetection
 {
     public interface IBlockProvider
     {
-        public bool CanBlock(HitData data);
+        public bool CanBlock(in HitData data);
     }
 }

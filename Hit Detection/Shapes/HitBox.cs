@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Unity.Properties;
 using UnityEngine;
 
 namespace Shears.HitDetection
@@ -24,7 +23,7 @@ namespace Shears.HitDetection
 
         [Header("Casts")]
         [SerializeField, Range(1, 500), RuntimeReadOnly]
-        private int maxHits = 10;
+        private int maxHits = 50;
 
         [SerializeField, Range(2, 32), RuntimeReadOnly]
         private int raysPerRow = 4;
@@ -49,6 +48,41 @@ namespace Shears.HitDetection
 
                 return size;
             }
+        }
+        public Vector3 LocalPositionOffset
+        {
+            get => positionOffset;
+            set => positionOffset = value;
+        }
+        public Vector3 WorldPosition
+        {
+            get => transform.TransformPoint(positionOffset);
+            set => positionOffset = transform.InverseTransformPoint(value);
+        }
+        public Quaternion RotationOffset
+        {
+            get => Quaternion.Euler(rotationOffset);
+            set => rotationOffset = value.eulerAngles;
+        }
+        public Vector3 Size
+        {
+            get => size;
+            set => size = value;
+        }
+        public int MaxHits
+        {
+            get => maxHits;
+            set => maxHits = value;
+        }
+        public int RaysPerRow
+        {
+            get => raysPerRow;
+            set => raysPerRow = value;
+        }
+        public CastDirection CastDirections
+        {
+            get => castDirections;
+            set => castDirections = value;
         }
 
         [Serializable]
