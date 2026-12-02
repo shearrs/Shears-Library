@@ -316,6 +316,7 @@ namespace Shears.HitDetection
         protected override void DrawGizmos()
         {
 #if UNITY_EDITOR
+            bool isEnabled = enabled && Body != null && Body.enabled;
             var matrix = Gizmos.matrix;
             var newMatrix = Matrix4x4.TRS(
                 transform.position,
@@ -331,7 +332,9 @@ namespace Shears.HitDetection
 
             if (gizmoSettings.OutlineColor.HasValue)
             {
-                var outlineColor = gizmoSettings.OutlineColor.Value.With(a: enabled ? 1.0f : 0.15f);
+                var outlineColor = gizmoSettings.OutlineColor.Value.With(
+                    a: isEnabled ? 1.0f : 0.15f
+                );
                 Gizmos.color = outlineColor;
                 Gizmos.DrawWireCube(Vector3.zero, size);
             }
@@ -403,8 +406,9 @@ namespace Shears.HitDetection
             float distance
         )
         {
-            var rayColor = gizmoSettings.RayColor.Value.With(a: enabled ? 1.0f : 0.15f);
-            var arrowColor = Color.magenta.With(a: enabled ? 1.0f : 0.15f);
+            bool isEnabled = enabled && Body != null && Body.enabled;
+            var rayColor = gizmoSettings.RayColor.Value.With(a: isEnabled ? 1.0f : 0.15f);
+            var arrowColor = Color.magenta.With(a: isEnabled ? 1.0f : 0.15f);
 
             Gizmos.color = rayColor;
 

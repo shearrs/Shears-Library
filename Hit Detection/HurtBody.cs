@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -17,6 +16,11 @@ namespace Shears.HitDetection
 
         public event HitEvent HitReceived;
         public event HitEvent HitBlocked;
+
+        private void Reset()
+        {
+            GetComponentsInChildren(colliders);
+        }
 
         public void Hit(in HitData data)
         {

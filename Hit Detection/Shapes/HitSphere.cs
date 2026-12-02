@@ -18,7 +18,7 @@ namespace Shears.HitDetection
         [SerializeField]
         private Vector3 rotationOffset;
 
-        [SerializeField]
+        [SerializeField, Min(0.0f)]
         private float radius = 0.5f;
 
         [Header("Casts")]
@@ -32,7 +32,7 @@ namespace Shears.HitDetection
         private int centerRayCount = 8;
 
         [SerializeField, Range(1, 500), RuntimeReadOnly]
-        private int maxHits = 10;
+        private int maxHits = 50;
 
         [SerializeField, ShowIf(nameof(detectionType), DetectionType.Grid), Range(3, 64)]
         private int gridRayCount = 5;
@@ -50,6 +50,52 @@ namespace Shears.HitDetection
         private Collider[] colliderResults = Array.Empty<Collider>();
 
         private float ScaledRadius => transform.lossyScale.GetAverage() * radius;
+
+        public Vector3 PositionOffset
+        {
+            get => positionOffset;
+            set => positionOffset = value;
+        }
+        public Vector3 RotationOffset
+        {
+            get => rotationOffset;
+            set => rotationOffset = value;
+        }
+        public float Radius
+        {
+            get => radius;
+            set => radius = Mathf.Max(0.0f, value);
+        }
+        public DetectionType DetectType
+        {
+            get => detectionType;
+            set => detectionType = value;
+        }
+        public bool IsHalfSphere
+        {
+            get => isHalfSphere;
+            set => isHalfSphere = value;
+        }
+        public int CenterRayCount
+        {
+            get => centerRayCount;
+            set => centerRayCount = Mathf.Clamp(value, 3, 64);
+        }
+        public int MaxHits
+        {
+            get => maxHits;
+            set => maxHits = Mathf.Max(1, value);
+        }
+        public int GridRayCount
+        {
+            get => gridRayCount;
+            set => gridRayCount = Mathf.Clamp(value, 3, 64);
+        }
+        public CastDirection CastDirections
+        {
+            get => castDirections;
+            set => castDirections = value;
+        }
 
         [Serializable]
         private class GizmoSettings
@@ -296,6 +342,7 @@ namespace Shears.HitDetection
 
         protected override void DrawGizmos()
         {
+            bool isEnabled = enabled && Body != null && Body.enabled;
             var matrix = Gizmos.matrix;
             Gizmos.matrix = Matrix4x4.TRS(
                 transform.position,
@@ -310,14 +357,14 @@ namespace Shears.HitDetection
 
             if (gizmoSettings.OutlineColor.HasValue)
             {
-                Gizmos.color = gizmoSettings.OutlineColor.Value.With(a: enabled ? 1.0f : 0.15f);
+                Gizmos.color = gizmoSettings.OutlineColor.Value.With(a: isEnabled ? 1.0f : 0.15f);
                 Gizmos.DrawWireSphere(positionOffset, radius);
             }
 
             if (!gizmoSettings.RayColor.HasValue)
                 return;
 
-            Gizmos.color = gizmoSettings.RayColor.Value.With(a: enabled ? 1.0f : 0.15f);
+            Gizmos.color = gizmoSettings.RayColor.Value.With(a: isEnabled ? 1.0f : 0.15f);
 
             if (detectionType == DetectionType.Center)
                 DrawCenterCast();

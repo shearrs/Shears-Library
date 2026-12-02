@@ -31,7 +31,7 @@ namespace Shears.HitDetection
         [SerializeField, ShowIf(nameof(allowMultiHits))]
         private float multiHitDelay = 0.15f;
 
-        [SerializeField]
+        [SerializeField, Required(targetCollectionSize: 1)]
         private List<HitShape> shapes = new();
 
         [SerializeField]
