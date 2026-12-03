@@ -36,6 +36,40 @@ namespace Shears.Events
             foreach (var listener in listeners)
                 listener.InvokeEvent();
         }
+
+        public static SerializableEvent operator +(
+            SerializableEvent evt,
+            SerializableListener listener
+        )
+        {
+            evt.AddListener(listener);
+
+            return evt;
+        }
+
+        public static SerializableEvent operator -(
+            SerializableEvent evt,
+            SerializableListener listener
+        )
+        {
+            evt.RemoveListener(listener);
+
+            return evt;
+        }
+
+        public static SerializableEvent operator +(SerializableEvent evt, Action listener)
+        {
+            evt.AddListener(listener);
+
+            return evt;
+        }
+
+        public static SerializableEvent operator -(SerializableEvent evt, Action listener)
+        {
+            evt.RemoveListener(listener);
+
+            return evt;
+        }
     }
 
     /// <summary>
