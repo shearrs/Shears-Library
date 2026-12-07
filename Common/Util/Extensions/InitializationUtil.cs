@@ -29,5 +29,17 @@ namespace Shears
 
             return instance;
         }
+
+        public static T InstantiateInactive<T>(T prefab, Vector3 position, Quaternion rotation)
+            where T : Component
+        {
+            var scale = prefab.transform.localScale;
+            var instance = Object.Instantiate(prefab, InactiveParent.Transform);
+            instance.gameObject.SetActive(false);
+            instance.transform.localScale = scale;
+            instance.transform.SetPositionAndRotation(position, rotation);
+
+            return instance;
+        }
     }
 }
