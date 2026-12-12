@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: cd5e0f5b8466e124f854cde74b186968
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - stencilShader: {fileID: 4800000, guid: 6c6a2f5c7b443864391aa1601c8f014d, type: 3}
+  - outlineShader: {fileID: 4800000, guid: 60f53a09dc80f45448d0baf854c68cd4, type: 3}
+  - fillShader: {fileID: 4800000, guid: d2f7c20dd2c87cb408ea7326bf4a78ed, type: 3}
+  - colorPalette: {fileID: 11700000, guid: e76123cb3e3babf47b6d1e2262dc5fb6, type: 2}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
