@@ -10,7 +10,10 @@ namespace Shears.Editor
     {
         private const string StyleSheetPath = "Shears Library/Common Style Sheets";
 
-        public static StyleSheet InspectorStyles => Resources.Load<StyleSheet>($"{StyleSheetPath}/Inspector");
+        public static StyleSheet InspectorStyles =>
+            Resources.Load<StyleSheet>($"{StyleSheetPath}/Inspector");
+
+        public static readonly Color UnityLightGray = new(0.369f, 0.369f, 0.369f);
 
         public const string HeaderClass = "header";
         public const string DarkContainerClass = "darkContainer";

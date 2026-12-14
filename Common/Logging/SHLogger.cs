@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Shears.Logging
@@ -7,6 +8,7 @@ namespace Shears.Logging
     /// Static class for logging messages to any <see cref="ISHLogger"/>.
     /// <para>Supports 3 default targets (<see cref="SHUnityConsoleLogger"/>, <see cref="SHUIConsoleLogger"/>, <see cref="SHFileLogger"/>) and a custom settable target that implements <see cref="ISHLogger"/>.</para>
     /// </summary>
+    [NoAutoStaticsCleanup]
     public static class SHLogger
     {
         /// <summary>

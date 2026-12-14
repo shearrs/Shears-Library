@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using Encoding = System.Text.Encoding;
 
@@ -9,6 +10,7 @@ namespace Shears.Logging
     /// <summary>
     /// An <see cref="ISHLogger"/> for logging to a log file.
     /// </summary>
+    [NoAutoStaticsCleanup]
     public class SHFileLogger : ISHLogger
     {
         #region File Path Constants

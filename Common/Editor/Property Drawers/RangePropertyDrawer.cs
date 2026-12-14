@@ -10,30 +10,47 @@ namespace Shears.Editor
     {
         public override VisualElement CreatePropertyGUI(SerializedProperty property)
         {
-            var root = new VisualElement();
-            root.AddStyleSheet(ShearsStyles.InspectorStyles);
-            root.AddToClassList(ShearsStyles.DarkContainerClass);
-
-            root.style.marginTop = 2;
-            root.style.marginBottom = 2;
+            var root = new VisualElement()
+            {
+                name = "Range Property Drawer",
+                style = { marginLeft = 3 },
+            };
+            root.AddBaseFieldAlignClass();
 
             var minProp = property.FindPropertyRelative("min");
             var maxProp = property.FindPropertyRelative("max");
 
-            string title = property.displayName;
-
-            var header = VisualElementEditorUtil.CreateHeader(title);
-
-            var minField = new PropertyField(minProp);
-            var maxField = new PropertyField(maxProp);
-
-            header.style.marginTop = 2;
+            var header = new Label(property.displayName) { style = { marginBottom = 1 } };
+            header.AddBaseFieldLabelClass();
+            var minField = new PropertyField(minProp)
+            {
+                style =
+                {
+                    marginLeft = 5,
+                    paddingLeft = 8,
+                    borderLeftWidth = 1,
+                    borderLeftColor = ShearsStyles.UnityLightGray,
+                },
+            };
+            var maxField = new PropertyField(maxProp)
+            {
+                style =
+                {
+                    marginLeft = 5,
+                    paddingLeft = 8,
+                    borderLeftWidth = 1,
+                    borderLeftColor = ShearsStyles.UnityLightGray,
+                },
+            };
 
             root.AddAll(header, minField, maxField);
 
             void enforceMinMax(SerializedPropertyChangeEvent evt)
             {
-                if (minProp.boxedValue is IComparable minValue && maxProp.boxedValue is IComparable maxValue)
+                if (
+                    minProp.boxedValue is IComparable minValue
+                    && maxProp.boxedValue is IComparable maxValue
+                )
                 {
                     if (minValue.CompareTo(maxValue) > 0)
                     {

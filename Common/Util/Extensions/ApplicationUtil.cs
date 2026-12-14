@@ -1,7 +1,9 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Shears
 {
+    [NoAutoStaticsCleanup]
     public static class ApplicationUtil
     {
         public static bool IsQuitting { get; private set; }

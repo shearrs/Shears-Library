@@ -1,10 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
 
 namespace Shears.Shaders.Editor
 {
+    [NoAutoStaticsCleanup]
     public class OutlinePostProcessor : AssetPostprocessor
     {
         private static readonly List<MeshFilter> filters = new();

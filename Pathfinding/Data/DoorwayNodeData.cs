@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Shears.Grids;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
 
@@ -8,6 +9,7 @@ namespace Shears.Pathfinding
 {
     [Serializable]
     [DisallowMultipleComponent]
+    [NoAutoStaticsCleanup]
     public class DoorwayNodeData : GridNodeData
     {
         private static int ENTITY_LAYER = -1;

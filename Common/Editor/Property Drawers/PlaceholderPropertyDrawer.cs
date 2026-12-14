@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 
 namespace Shears.Editor
 {
-    [CustomPropertyDrawer(typeof(Placeholder))]
+    [CustomPropertyDrawer(typeof(PlaceholderAttribute))]
     public class PlaceholderPropertyDrawer : PropertyDrawer
     {
         public override VisualElement CreatePropertyGUI(SerializedProperty property)
@@ -13,18 +13,18 @@ namespace Shears.Editor
             if (property.propertyType != SerializedPropertyType.String)
             {
                 Debug.LogError(
-                    $"{nameof(Placeholder)} Attribute can only be applied to string fields."
+                    $"{nameof(PlaceholderAttribute)} Attribute can only be applied to string fields."
                 );
                 return new PropertyField(property);
             }
 
-            var placeholder = attribute as Placeholder;
+            var placeholder = attribute as PlaceholderAttribute;
             var field = new PropertyField(property);
             TextField textField = null;
 
             void setPlaceholder()
             {
-                if (placeholder.PlaceholderMode == Placeholder.Mode.Literal)
+                if (placeholder.PlaceholderMode == PlaceholderAttribute.Mode.Literal)
                     textField.textEdition.placeholder = placeholder.Value;
                 else
                 {

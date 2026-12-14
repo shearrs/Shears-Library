@@ -1,8 +1,10 @@
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Shears
 {
+    [NoAutoStaticsCleanup]
     public static class StringUtil
     {
         private static readonly StringBuilder builder = new();

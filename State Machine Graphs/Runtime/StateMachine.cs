@@ -25,7 +25,7 @@ namespace Shears.StateMachineGraphs
         private List<State> stateTree = new();
 
         [SerializeField]
-        private StateInjectReferenceDictionary injectedReferences = new();
+        private Dictionary<SerializableType, StateInjectReference> injectedReferences = new();
 
 #if UNITY_EDITOR
 #pragma warning disable 0414

@@ -1,11 +1,14 @@
 using System;
+using System.Collections.Generic;
 using Shears.Logging;
 using Shears.Tweens;
 using TMPro;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Shears.UI
 {
+    [NoAutoStaticsCleanup]
     public partial class CanvasTooltip : UIElement, IColorTweenable
     {
         private static readonly TweenData FADE_DATA = new(
@@ -38,7 +41,7 @@ namespace Shears.UI
 
         [Header("Elements")]
         [SerializeField]
-        private SerializableDictionary<string, UITextGUI> textElements = new();
+        private Dictionary<string, UITextGUI> textElements = new();
 
         private readonly Timer appearTimer = new();
         private UIElement parent;

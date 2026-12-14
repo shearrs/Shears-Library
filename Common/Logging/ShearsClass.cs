@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Shears.Logging;
 using UnityEngine;
@@ -11,8 +12,8 @@ namespace Shears
         [SerializeField, Tooltip("The log levels to log. Anything not selected will be stripped.")]
         private SHLogLevels logLevels = SHLogUtil.Default;
 
-        [SerializeReference, HideInInspector]
-        private InterfaceDictionary __interfaceEntries = new();
+        [SerializeField, HideInInspector]
+        private Dictionary<string, InterfaceEntry> __interfaceEntries = new();
 
         public SHLogLevels LogLevels
         {
@@ -20,7 +21,8 @@ namespace Shears
             set => logLevels = value;
         }
 
-        InterfaceDictionary IInterfaceSerializable.InterfaceEntries => __interfaceEntries;
+        Dictionary<string, InterfaceEntry> IInterfaceSerializable.InterfaceEntries =>
+            __interfaceEntries;
 
         /// <inheritdoc cref="ISHLoggableLogger.Log"/>
         [HideInCallstack]

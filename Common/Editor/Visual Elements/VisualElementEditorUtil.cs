@@ -16,33 +16,6 @@ namespace Shears.Editor
     public static class VisualElementEditorUtil
     {
         /// <summary>
-        /// Creates a simple element for testing layout and styling.
-        /// </summary>
-        /// <param name="width">The width of the element.</param>
-        /// <param name="height">The height of the element.</param>
-        /// <param name="color">The color of the element.</param>
-        /// <returns>A square test element with absolute positioning.</returns>
-        public static VisualElement CreateTestElement(
-            float width = 50,
-            float height = 50,
-            Color color = default
-        )
-        {
-            if (color == default)
-                color = Color.white;
-
-            var element = new VisualElement();
-            element.style.width = width;
-            element.style.height = height;
-            element.style.backgroundColor = color;
-            element.style.position = Position.Absolute;
-            element.pickingMode = PickingMode.Ignore;
-            element.name = "Test Element";
-
-            return element;
-        }
-
-        /// <summary>
         /// Create a <see cref="Label"/> styled like a default UnityEditor header.
         /// </summary>
         /// <returns>A header <see cref="Label"/>.</returns>
@@ -54,13 +27,14 @@ namespace Shears.Editor
                 style =
                 {
                     unityFontStyleAndWeight = FontStyle.Bold,
-                    marginTop = 13,
+                    marginTop = 8,
+                    marginLeft = 3,
+                    marginRight = -2,
                     color = new Color(0.824f, 0.824f, 0.824f),
                 },
             };
             header.AddHeaderClass();
             header.AddBaseFieldLabelClass();
-            header.AddToClassList("unity-decorator-drawers-container");
 
             return header;
         }
@@ -280,6 +254,22 @@ namespace Shears.Editor
         public static void AddHeaderClass(this Label label)
         {
             label.AddToClassList("unity-header-drawer__label");
+        }
+
+        /// <summary>
+        /// Bind a <see cref="Foldout"/> to the expanded value of a <see cref="SerializedProperty"/>.
+        /// </summary>
+        /// <param name="foldout">The <see cref="Foldout"/> to bind.</param>
+        /// <param name="property">The <see cref="SerializedProperty"/> to bind to.</param>
+        public static void BindToExpanded(this Foldout foldout, SerializedProperty property)
+        {
+            foldout.SetValueWithoutNotify(property.isExpanded);
+
+            foldout.RegisterValueChangedCallback(evt =>
+            {
+                if (evt.target == foldout)
+                    property.isExpanded = evt.newValue;
+            });
         }
     }
 }

@@ -1,11 +1,13 @@
 using System;
 using System.Runtime.CompilerServices;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Shears.Logging
 {
     /// <summary>
     /// Defines how a <see cref="SHLog"/> is formatted when logged by a <see cref="ISHLogger"/>.
     /// </summary>
+    [NoAutoStaticsCleanup]
     public class SHLogFormatter : ISHLogFormatter
     {
         #region Delegate Definitions

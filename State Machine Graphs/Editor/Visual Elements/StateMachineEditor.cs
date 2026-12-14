@@ -11,8 +11,6 @@ namespace Shears.StateMachineGraphs.Editor
     [CustomEditor(typeof(StateMachine))]
     public class StateMachineEditor : UnityEditor.Editor
     {
-        private VisualElement root;
-
         private SerializedProperty useGraphDataProp;
         private SerializedProperty graphDataProp;
         private SerializedProperty injectedReferencesProp;
@@ -21,16 +19,12 @@ namespace Shears.StateMachineGraphs.Editor
         private SerializedProperty externalParametersProp;
         private SerializedProperty referencesExpandedProp;
         private SerializedProperty runtimeInfoExpandedProp;
-
+        private VisualElement root;
         private Foldout injectedEntryContainer;
         private Foldout runtimeContainer;
         private VisualElement graphDataField;
-
         private Texture2D warningTexture;
         private VisualElement warningIcon;
-
-        private StateInjectReferenceDictionary injectedReferences;
-        private readonly List<SerializableType> referencesToRemove = new();
 
         public override VisualElement CreateInspectorGUI()
         {
@@ -215,13 +209,9 @@ namespace Shears.StateMachineGraphs.Editor
         private void UpdateInjectReferences(StateMachineGraph graph)
         {
             var stateNodes = graph.GetStateNodes();
-            injectedReferences =
-                injectedReferencesProp.boxedValue as StateInjectReferenceDictionary;
 
             ClearOldReferences(graph);
             CreateNewReferences(graph.ID, graph.ID, stateNodes);
-
-            injectedReferencesProp.boxedValue = injectedReferences;
 
             serializedObject.ApplyModifiedProperties();
             serializedObject.Update();
@@ -262,20 +252,48 @@ namespace Shears.StateMachineGraphs.Editor
 
                 foreach (var type in injectableTypes)
                 {
-                    if (injectedReferences.TryGetValue(type, out var reference))
+                    bool added = false;
+
+                    for (int i = 0; i < injectedReferencesProp.arraySize; i++)
                     {
-                        reference.AddTarget(stateNode.ID);
-                        continue;
+                        var element = injectedReferencesProp.GetArrayElementAtIndex(i);
+                        var knownType =
+                            element.FindPropertyRelative("key").boxedValue as SerializableType;
+                        var reference =
+                            element.FindPropertyRelative("value").boxedValue
+                            as StateInjectReference;
+
+                        if (knownType == type)
+                        {
+                            reference.AddTarget(stateNode.ID);
+                            added = true;
+                            break;
+                        }
                     }
 
-                    reference = new StateInjectReference(parentGraphID, new SerializableType(type))
+                    if (added)
+                        continue;
+
+                    var newReference = new StateInjectReference(
+                        parentGraphID,
+                        new SerializableType(type)
+                    )
                     {
                         GraphID = graphID,
                     };
+                    newReference.AddTarget(stateNode.ID);
 
-                    reference.AddTarget(stateNode.ID);
+                    injectedReferencesProp.InsertArrayElementAtIndex(
+                        injectedReferencesProp.arraySize
+                    );
+                    var newElement = injectedReferencesProp.GetArrayElementAtIndex(
+                        injectedReferencesProp.arraySize - 1
+                    );
+                    var newKey = newElement.FindPropertyRelative("key");
+                    var newValue = newElement.FindPropertyRelative("value");
 
-                    injectedReferences[type] = reference;
+                    newKey.boxedValue = new SerializableType(type);
+                    newValue.boxedValue = newReference;
                 }
             }
         }
@@ -284,12 +302,11 @@ namespace Shears.StateMachineGraphs.Editor
         {
             injectedEntryContainer.Clear();
 
-            var entriesProp = injectedReferencesProp.FindPropertyRelative("entries");
             var graph = graphDataProp.objectReferenceValue as StateMachineGraph;
 
-            for (int i = 0; i < entriesProp.arraySize; i++)
+            for (int i = 0; i < injectedReferencesProp.arraySize; i++)
             {
-                var entryProp = entriesProp.GetArrayElementAtIndex(i);
+                var entryProp = injectedReferencesProp.GetArrayElementAtIndex(i);
                 var valueProp = entryProp.FindPropertyRelative("value");
                 var reference = valueProp.boxedValue as StateInjectReference;
 
@@ -307,13 +324,12 @@ namespace Shears.StateMachineGraphs.Editor
 
         private void WarnIfMissingReferences()
         {
-            var entriesProp = injectedReferencesProp.FindPropertyRelative("entries");
             bool hasMissingReference = false;
             var graph = graphDataProp.objectReferenceValue as StateMachineGraph;
 
-            for (int i = 0; i < entriesProp.arraySize; i++)
+            for (int i = 0; i < injectedReferencesProp.arraySize; i++)
             {
-                var entryProp = entriesProp.GetArrayElementAtIndex(i);
+                var entryProp = injectedReferencesProp.GetArrayElementAtIndex(i);
                 var valueProp = entryProp.FindPropertyRelative("value");
 
                 if (!hasMissingReference)
@@ -341,20 +357,23 @@ namespace Shears.StateMachineGraphs.Editor
 
         private void ClearOldReferences(StateMachineGraph parentGraph)
         {
-            referencesToRemove.Clear();
-
-            foreach (var reference in injectedReferences.Values)
+            for (int i = 0; i < injectedReferencesProp.arraySize; i++)
             {
+                var element = injectedReferencesProp.GetArrayElementAtIndex(i);
+                var type = element.FindPropertyRelative("key").boxedValue as SerializableType;
+                var reference =
+                    element.FindPropertyRelative("value").boxedValue as StateInjectReference;
+
                 if (
                     reference.TargetIDs.Count == 0
                     || reference.ParentGraphID != parentGraph.ID
-                    || !reference.FieldType.IsValid()
+                    || !type.IsValid()
                 )
-                    referencesToRemove.Add(reference.FieldType);
+                {
+                    injectedReferencesProp.DeleteArrayElementAtIndex(i);
+                    i--;
+                }
             }
-
-            foreach (var reference in referencesToRemove)
-                injectedReferences.Remove(reference);
         }
 
         private void OnUseGraphDataChanged(SerializedPropertyChangeEvent evt)

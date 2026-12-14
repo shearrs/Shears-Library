@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Profiling;
 using Object = UnityEngine.Object;
@@ -7,16 +8,14 @@ namespace Shears
 {
     /// <summary>
     /// Implement this to enable interface serialization.<br/>
-    /// IMPORTANT: <see cref="Entries"/> needs to point to a serialized <see cref="InterfaceDictionary"/> field named "__interfaceEntries" (CASE SENSITIVE).<br/><br/>
-    ///
-    /// If the target object has its own custom editor, then that editor will need to call InterfaceSerializer.SerializeFields.
+    /// IMPORTANT: <see cref="Entries"/> needs to point to a serialized <see cref="Dictionary{string, InterfaceEntry}"/> field named "__interfaceEntries" (CASE SENSITIVE).<br/><br/>
     /// </summary>
     public interface IInterfaceSerializable : ISerializationCallbackReceiver
     {
         /// <summary>
         /// A serialized mapping of interface values.
         /// </summary>
-        protected InterfaceDictionary InterfaceEntries { get; }
+        protected Dictionary<string, InterfaceEntry> InterfaceEntries { get; }
 
         /// <summary>
         /// Serialize interface field values into <see cref="InterfaceEntry"/>.
@@ -86,10 +85,4 @@ namespace Shears
             Profiler.EndSample();
         }
     }
-
-    /// <summary>
-    /// Wrapper type for a string -> <see cref="InterfaceEntry"/> dictionary.
-    /// </summary>
-    [Serializable]
-    public class InterfaceDictionary : SerializableDictionary<string, InterfaceEntry> { }
 }

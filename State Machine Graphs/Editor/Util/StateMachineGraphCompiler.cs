@@ -5,14 +5,11 @@ using UnityEditor.Build.Reporting;
 
 namespace Shears.StateMachineGraphs.Editor
 {
-    [InitializeOnLoad]
     public class StateMachineGraphCompiler : AssetModificationProcessor, IPreprocessBuildWithReport
     {
         private const bool LOGGING_ENABLED = false;
 
         public int callbackOrder => 0;
-
-        static StateMachineGraphCompiler() { }
 
         public static string[] OnWillSaveAssets(string[] paths)
         {

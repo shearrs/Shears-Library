@@ -30,6 +30,11 @@ namespace Shears
         public string[] SerializedFields { get; set; } = Array.Empty<string>();
 
         /// <summary>
+        /// Whether or not to serialize the wrapped fields.
+        /// </summary>
+        public bool SerializeWrappedFields { get; set; } = true;
+
+        /// <summary>
         /// A header for the wrapped serialized fields.
         /// </summary>
         public string Header { get; set; } = string.Empty;

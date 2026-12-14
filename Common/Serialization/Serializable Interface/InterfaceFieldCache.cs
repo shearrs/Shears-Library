@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Shears
@@ -11,12 +12,13 @@ namespace Shears
 #if UNITY_EDITOR
     [UnityEditor.InitializeOnLoad]
 #endif
+    [NoAutoStaticsCleanup]
     public static class InterfaceFieldCache
     {
         /// <summary>
         /// A mapping of types to their serialized interface fields.
         /// </summary>
-        private static readonly Dictionary<Type, FieldInfo[]> interfaceFieldCache;
+        private static readonly Dictionary<Type, FieldInfo[]> interfaceFieldCache = new();
 
         /// <summary>
         /// Initialize the <see cref="InterfaceFieldCache"/>.

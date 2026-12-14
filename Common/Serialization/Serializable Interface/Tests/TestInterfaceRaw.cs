@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Shears
@@ -10,8 +11,8 @@ namespace Shears
         [SerializeField]
         private ITestInterface _nestedTest;
 
-        [SerializeReference]
-        private InterfaceDictionary __interfaceEntries = new();
+        [SerializeField]
+        private Dictionary<string, InterfaceEntry> __interfaceEntries = new();
 
         public ITestInterface NestedField
         {
@@ -19,7 +20,8 @@ namespace Shears
             set => _nestedTest = value;
         }
 
-        InterfaceDictionary IInterfaceSerializable.InterfaceEntries => __interfaceEntries;
+        Dictionary<string, InterfaceEntry> IInterfaceSerializable.InterfaceEntries =>
+            __interfaceEntries;
 
         public string GetMessage()
         {

@@ -3,15 +3,31 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Pool;
 
 namespace Shears
 {
+    /// <summary>
+    /// Utility class for collections.
+    /// </summary>
+    [NoAutoStaticsCleanup]
     public static class CollectionUtil
     {
+        /// <summary>
+        /// Cached reusable <see cref="StringBuilder"/>.
+        /// </summary>
         private static readonly StringBuilder stringBuilder = new();
 
+        /// <summary>
+        /// Parse a collection into a string by converting each value with ToString() and combining them with a separator.
+        /// </summary>
+        /// <typeparam name="T">The type of collection to parse.</typeparam>
+        /// <param name="collection">The collection to parse.</param>
+        /// <param name="toString">An optional delegate for converting elements to strings.</param>
+        /// <param name="separator">The character for separating elements in the string.</param>
+        /// <returns>A parsed string of each item in the list.</returns>
         public static string ToCollectionString<T>(
             this IReadOnlyCollection<T> collection,
             Func<T, string> toString = null,
@@ -148,6 +164,26 @@ namespace Shears
                 return;
 
             HashSetPool<T>.Release(set);
+        }
+
+        public static DisposableList<T> GetPooled<T>()
+        {
+            return DisposableListPool<T>.Get();
+        }
+
+        public static void ReleasePooled<T>(DisposableList<T> list)
+        {
+            DisposableListPool<T>.Release(list);
+        }
+
+        public static DisposableDictionary<K, V> GetPooled<K, V>()
+        {
+            return DisposableDictionaryPool<K, V>.Get();
+        }
+
+        public static void ReleasePooled<K, V>(DisposableDictionary<K, V> dictionary)
+        {
+            DisposableDictionaryPool<K, V>.Release(dictionary);
         }
     }
 }

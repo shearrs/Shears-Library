@@ -1,8 +1,10 @@
+using System;
 using UnityEngine;
 
 namespace Shears
 {
-    public class Placeholder : PropertyAttribute
+    [AttributeUsage(AttributeTargets.Field)]
+    public class PlaceholderAttribute : PropertyAttribute
     {
         public enum Mode
         {
@@ -13,7 +15,7 @@ namespace Shears
         public string Value { get; }
         public Mode PlaceholderMode { get; }
 
-        public Placeholder(string value, Mode mode = Mode.Literal)
+        public PlaceholderAttribute(string value, Mode mode = Mode.Literal)
         {
             Value = value;
             PlaceholderMode = mode;

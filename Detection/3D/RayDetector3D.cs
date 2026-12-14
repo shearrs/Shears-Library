@@ -2,10 +2,12 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Shears.Input;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Shears.Detection
 {
+    [NoAutoStaticsCleanup]
     public class RayDetector3D : AreaDetector3D
     {
         #region Variables

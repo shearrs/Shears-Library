@@ -1,3 +1,4 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Shears
@@ -6,6 +7,7 @@ namespace Shears
     /// A composite type for storing 3 boolean values.
     /// </summary>
     [System.Serializable]
+    [NoAutoStaticsCleanup]
     public struct Bool3
     {
         public static Bool3 False = new(false, false, false);

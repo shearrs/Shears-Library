@@ -1,14 +1,17 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Shears
 {
+    [NoAutoStaticsCleanup]
     public static class CoroutineUtil
     {
         private static readonly Dictionary<float, WaitForSeconds> waitForSeconds = new();
-        private static readonly Dictionary<float, WaitForSecondsRealtime> waitForSecondsRealtime = new();
+        private static readonly Dictionary<float, WaitForSecondsRealtime> waitForSecondsRealtime =
+            new();
         private static readonly WaitForEndOfFrame waitForEndOfFrame = new();
         private static readonly WaitForFixedUpdate waitForFixedUpdate = new();
 
@@ -16,6 +19,7 @@ namespace Shears
         public static WaitForFixedUpdate WaitForFixedUpdate => waitForFixedUpdate;
 
         public static Coroutine Start(IEnumerator routine) => CoroutineRunner.Start(routine);
+
         public static void Stop(Coroutine coroutine) => CoroutineRunner.Stop(coroutine);
 
         public static WaitForSeconds WaitForSeconds(float seconds)
@@ -47,7 +51,12 @@ namespace Shears
             return CoroutineRunner.Start(IEDoAfter(action, time, lifetime, hasLifetime));
         }
 
-        private static IEnumerator IEDoAfter(Action action, float time, Component lifetime, bool hasLifetime)
+        private static IEnumerator IEDoAfter(
+            Action action,
+            float time,
+            Component lifetime,
+            bool hasLifetime
+        )
         {
             yield return WaitForSeconds(time);
 

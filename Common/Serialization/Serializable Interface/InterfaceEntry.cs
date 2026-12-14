@@ -24,6 +24,11 @@ namespace Shears
         [Tooltip("The name of the field this targets.")]
         private string fieldName;
 
+        /// <inheritdoc cref="FieldRename"/>
+        [SerializeField]
+        [Tooltip("An optional rename of the field this targets.")]
+        private string fieldRename;
+
         /// <inheritdoc cref="FieldType"/>
         [SerializeField]
         [Tooltip("The type of the field this targets.")]
@@ -36,6 +41,15 @@ namespace Shears
         {
             get => fieldName;
             set => fieldName = value;
+        }
+
+        /// <summary>
+        /// An optional rename of the field this targets.
+        /// </summary>
+        public string FieldRename
+        {
+            get => fieldRename;
+            set => fieldRename = value;
         }
 
         /// <summary>

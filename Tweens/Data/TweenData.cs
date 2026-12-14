@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Shears.Tweens
 {
     [Serializable]
+    [NoAutoStaticsCleanup]
     public class TweenData : ITweenData
     {
         #region Static Instances

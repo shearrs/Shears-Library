@@ -1,5 +1,6 @@
 using System;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using static Shears.Logging.SHLogFormatter;
 
@@ -8,6 +9,7 @@ namespace Shears.Logging
     /// <summary>
     /// A static collection of various pre-made <see cref="SHLogFormatter"/>s.
     /// </summary>
+    [NoAutoStaticsCleanup]
     public static class SHLogFormats
     {
         private static readonly StringBuilder combineBuilder = new(64);

@@ -1,9 +1,11 @@
 using Shears.GraphViews.Editor;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
 
 namespace Shears.StateMachineGraphs.Editor
 {
+    [NoAutoStaticsCleanup]
     public class SMEditorWindow : GraphViewEditorWindow
     {
         private static SMGraphView graph;

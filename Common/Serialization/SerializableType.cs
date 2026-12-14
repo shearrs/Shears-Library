@@ -1,4 +1,5 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
 
@@ -9,6 +10,7 @@ namespace Shears
     /// </summary>
     [MovedFrom(true, "Shears", "Assembly-CSharp", "SerializableSystemType")]
     [Serializable]
+    [NoAutoStaticsCleanup]
     public class SerializableType
     {
         public static readonly SerializableType Empty = new(null);

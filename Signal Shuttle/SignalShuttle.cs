@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Shears.Signals
 {
-    public static class SignalShuttle
+    public static partial class SignalShuttle
     {
+        [AutoStaticsCleanup]
         private static readonly Dictionary<Type, ISignalBindings> signals = new();
 
         private interface ISignalBindings { }
@@ -30,12 +32,6 @@ namespace Shears.Signals
                 for (int i = 0; i < listeners.Count; i++)
                     listeners[i]?.Invoke(signal);
             }
-        }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void InitializeSignals()
-        {
-            signals.Clear();
         }
 
         public static void Register<T>(SignalListener<T> listener)

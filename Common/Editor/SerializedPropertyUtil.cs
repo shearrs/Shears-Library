@@ -201,6 +201,18 @@ namespace Shears.Editor
             return fieldInfo?.GetCustomAttribute<T>(true);
         }
 
+        public static IEnumerable<Attribute> GetAttributes(this SerializedProperty property)
+        {
+            var fieldInfo = property.GetFieldInfo();
+
+            var result = fieldInfo?.GetCustomAttributes();
+
+            if (result == null)
+                return Enumerable.Empty<Attribute>();
+            else
+                return result;
+        }
+
         public static T ReflectProperty<T>(this SerializedProperty serializedProperty, string name)
         {
             if (serializedProperty == null || serializedProperty.boxedValue == null)
@@ -216,6 +228,63 @@ namespace Shears.Editor
                 return default;
 
             return (T)propInfo.GetValue(serializedProperty.boxedValue);
+        }
+
+        /// <summary>
+        /// Find a C# property <see cref="SerializedProperty"/>. Uses the name to search for the generated backing field.
+        /// </summary>
+        /// <param name="property">The <see cref="SerializedProperty"/> to search through.</param>
+        /// <param name="propertyPath">The path of the <see cref="SerializedProperty"/>.</param>
+        /// <returns>The found <see cref="SerializedProperty"/>.</returns>
+        public static SerializedProperty FindAutoProperty(
+            this SerializedProperty property,
+            string propertyPath
+        )
+        {
+            return property.FindPropertyRelative($"<{propertyPath}>k__BackingField");
+        }
+
+        /// <summary>
+        /// Get the type of the passed <see cref="SerializedProperty"/>'s value.
+        /// </summary>
+        /// <param name="property">The property to get the type of.</param>
+        /// <returns>The type of the instance.</returns>
+        public static Type GetInstanceFieldType(this SerializedProperty property)
+        {
+            if (property == null)
+                return null;
+
+            try
+            {
+                if (property.isArray)
+                {
+                    if (property.arraySize == 0)
+                        return null;
+
+                    var element = property.GetArrayElementAtIndex(0);
+
+                    if (element == null)
+                        return null;
+                    else
+                        return GetInstanceFieldType(property.GetArrayElementAtIndex(0));
+                }
+                else if (
+                    property.propertyType == SerializedPropertyType.ManagedReference
+                    && property.managedReferenceValue != null
+                )
+                    return property.managedReferenceValue.GetType();
+                else if (
+                    property.propertyType == SerializedPropertyType.Generic
+                    && property.boxedValue != null
+                )
+                    return property.boxedValue.GetType();
+                else
+                    return null;
+            }
+            catch (NotSupportedException)
+            {
+                return null;
+            }
         }
     }
 }

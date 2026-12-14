@@ -203,22 +203,23 @@ namespace Shears.Editor
             var icon = CreateIcon();
             container.Add(icon);
 
-            string fieldName = entry.FieldName.PascalSpace();
+            string fieldName = entry.FieldRename?.PascalSpace() ?? entry.FieldName.PascalSpace();
             string typeName = rawProp.managedReferenceValue.GetType().Name;
             string fieldLabel = $"{fieldName} <color=#8E8E8E>({typeName})</color>";
+            var tooltip = $"{fieldName} is an interface field with concrete type '{typeName}'";
 
             var propertyField = new PropertyField()
             {
                 label = fieldLabel,
-                style = { marginLeft = 14, flexGrow = 1 },
-                tooltip = $"{fieldName} is an interface field with concrete type '{typeName}'",
+                style = { marginLeft = 30, flexGrow = 1 },
+                tooltip = tooltip,
             };
             var foldout = new Foldout()
             {
                 name = "Interface Serializer Foldout",
                 text = fieldLabel,
                 style = { marginLeft = 30, flexGrow = 1 },
-                tooltip = $"{fieldName} is an interface field with concrete type '{typeName}'",
+                tooltip = tooltip,
             };
 
             VisualElement currentField = null;
@@ -235,8 +236,8 @@ namespace Shears.Editor
                 if (value is IInterfaceSerializable)
                 {
                     foldout.Clear();
-                    var fields = InterfaceSerializer.Serialize(property);
-                    fields.style.paddingBottom = 8;
+                    var fields = ShearsSerializer.Serialize(new(property));
+                    fields.style.paddingBottom = 4;
 
                     foldout.Add(fields);
                     currentField = foldout;
@@ -294,7 +295,8 @@ namespace Shears.Editor
 
             void hover(PointerOverEvent _)
             {
-                icon.tintColor = EditorStyles.label.focused.textColor;
+                if (icon.enabledInHierarchy)
+                    icon.tintColor = EditorStyles.label.focused.textColor;
             }
 
             void unhover(PointerOutEvent _)
@@ -302,9 +304,17 @@ namespace Shears.Editor
                 icon.tintColor = Color.white;
             }
 
+            void onGeometryChanged(GeometryChangedEvent _)
+            {
+                if (icon.enabledInHierarchy)
+                    icon.SetCursor(MouseCursor.Link);
+                else
+                    icon.SetCursor(MouseCursor.Arrow);
+            }
+
             icon.RegisterCallback<PointerOverEvent>(hover);
             icon.RegisterCallback<PointerOutEvent>(unhover);
-            icon.SetCursor(MouseCursor.Link);
+            icon.RegisterCallback<GeometryChangedEvent>(onGeometryChanged);
 
             return icon;
         }

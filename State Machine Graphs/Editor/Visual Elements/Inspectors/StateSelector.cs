@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -7,6 +8,7 @@ using UnityEngine.UIElements;
 
 namespace Shears.StateMachineGraphs.Editor
 {
+    [NoAutoStaticsCleanup]
     public class StateSelector : VisualElement
     {
         public static readonly Type EMPTY_STATE_TYPE = typeof(EmptyState);

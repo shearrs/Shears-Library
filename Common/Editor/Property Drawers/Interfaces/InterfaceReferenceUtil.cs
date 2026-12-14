@@ -1,8 +1,10 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
 
 namespace Shears.Editor
 {
+    [NoAutoStaticsCleanup]
     internal class InterfaceReferenceUtil
     {
         private static GUIStyle labelStyle;

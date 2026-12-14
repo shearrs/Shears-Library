@@ -12,8 +12,8 @@ namespace Shears.Editor
         [SerializeField]
         private bool hideRequiredIcons = false;
 
-        public bool HidePrefabChildren => hidePrefabChildren;
-        public bool HideRequiredIcons => hideRequiredIcons;
+        public static bool HidePrefabChildren => instance.hidePrefabChildren;
+        public static bool HideRequiredIcons => instance.hideRequiredIcons;
 
         public void TogglePrefabHiding()
         {

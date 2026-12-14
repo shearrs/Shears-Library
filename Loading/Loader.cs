@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.ResourceProviders;
@@ -8,9 +9,11 @@ using UnityEngine.SceneManagement;
 
 namespace Shears.Loading
 {
-    public class Loader : PersistentProtectedSingleton<Loader>
+    [AutoStaticsCleanup]
+    public partial class Loader : PersistentProtectedSingleton<Loader>
     {
-        [SerializeField] private LoadingScreen loadingScreen;
+        [SerializeField]
+        private LoadingScreen loadingScreen;
 
         private readonly Dictionary<string, SceneInstance> loadedScenes = new();
         private readonly Queue<LoadRequest> loadRequests = new();
@@ -20,13 +23,19 @@ namespace Shears.Loading
         private bool delaying = false;
 
         public static bool IsLoading => Instance.processingRequest;
-        public static bool IsDelaying { get => Instance.delaying; private set => Instance.delaying = value; }
+        public static bool IsDelaying
+        {
+            get => Instance.delaying;
+            private set => Instance.delaying = value;
+        }
 
         public static event Action LoadStarted;
         public static event Action LoadPrecompleted;
         public static event Action LoadCompleted;
 
-        public static void EnqueueRequest(LoadRequest request) => Instance.InstEnqueueRequest(request);
+        public static void EnqueueRequest(LoadRequest request) =>
+            Instance.InstEnqueueRequest(request);
+
         private void InstEnqueueRequest(LoadRequest request)
         {
             loadRequests.Enqueue(request);
@@ -35,7 +44,9 @@ namespace Shears.Loading
                 StartCoroutine(IEProcessRequests());
         }
 
-        public static void EnqueueLoadDelay(Coroutine delay) => Instance.InstEnqueueLoadDelay(delay);
+        public static void EnqueueLoadDelay(Coroutine delay) =>
+            Instance.InstEnqueueLoadDelay(delay);
+
         private void InstEnqueueLoadDelay(Coroutine delay)
         {
             loadDelays.Enqueue(delay);

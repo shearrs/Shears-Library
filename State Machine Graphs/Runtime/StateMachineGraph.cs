@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Data.Common;
-using System.Linq;
 using Shears.GraphViews;
 using Shears.Logging;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Shears.StateMachineGraphs
@@ -13,7 +12,8 @@ namespace Shears.StateMachineGraphs
         menuName = "Shears Library/State Machine Graph/New Graph",
         order = 0
     )]
-    public class StateMachineGraph : GraphData
+    [AutoStaticsCleanup]
+    public partial class StateMachineGraph : GraphData
     {
         private static readonly HashSet<string> initializedGraphs = new();
 
@@ -29,6 +29,7 @@ namespace Shears.StateMachineGraphs
 
         [SerializeField]
         private GraphCompilationData compilationData;
+
         private readonly List<IStateNodeData> instanceStateNodes = new();
         private readonly List<ParameterData> instanceParameters = new();
 

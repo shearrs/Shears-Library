@@ -2,16 +2,24 @@
 
 using System;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
 
 namespace Shears.Editor
 {
+    [NoAutoStaticsCleanup]
     public static class FullscreenGameView
     {
         static readonly Type GameViewType = Type.GetType("UnityEditor.GameView,UnityEditor");
-        static readonly PropertyInfo ShowToolbarProperty = GameViewType.GetProperty("showToolbar", BindingFlags.Instance | BindingFlags.NonPublic);
-        static readonly MethodInfo SetSizeProperty = GameViewType.GetMethod("SizeSelectionCallback", BindingFlags.Instance | BindingFlags.NonPublic);
+        static readonly PropertyInfo ShowToolbarProperty = GameViewType.GetProperty(
+            "showToolbar",
+            BindingFlags.Instance | BindingFlags.NonPublic
+        );
+        static readonly MethodInfo SetSizeProperty = GameViewType.GetMethod(
+            "SizeSelectionCallback",
+            BindingFlags.Instance | BindingFlags.NonPublic
+        );
         static readonly object False = false;
 
         static EditorWindow instance;
@@ -54,7 +62,11 @@ namespace Shears.Editor
 
                 if (SetSizeProperty != null)
                 {
-                    int sizeIndex = FindResolutionSizeIndex(monitorWidth, monitorHeight, gameViewSizesInstance);
+                    int sizeIndex = FindResolutionSizeIndex(
+                        monitorWidth,
+                        monitorHeight,
+                        gameViewSizesInstance
+                    );
                     SetSizeProperty.Invoke(instance, new object[] { sizeIndex, null });
                 }
 
@@ -68,22 +80,39 @@ namespace Shears.Editor
 
         private static object GetGameViewSizesInstance()
         {
-            var sizesType = typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.GameViewSizes");
+            var sizesType = typeof(UnityEditor.Editor).Assembly.GetType(
+                "UnityEditor.GameViewSizes"
+            );
             var singleType = typeof(ScriptableSingleton<>).MakeGenericType(sizesType);
             var instanceProp = singleType.GetProperty("instance");
             return instanceProp.GetValue(null, null);
         }
 
-        private static int FindResolutionSizeIndex(int width, int height, object gameViewSizesInstance)
+        private static int FindResolutionSizeIndex(
+            int width,
+            int height,
+            object gameViewSizesInstance
+        )
         {
             var groupType = gameViewSizesInstance.GetType().GetMethod("GetGroup");
-            var currentGroup = groupType.Invoke(gameViewSizesInstance, new object[] { (int)GameViewType.GetMethod("GetCurrentGameViewSizeGroupType").Invoke(instance, null) });
+            var currentGroup = groupType.Invoke(
+                gameViewSizesInstance,
+                new object[]
+                {
+                    (int)
+                        GameViewType
+                            .GetMethod("GetCurrentGameViewSizeGroupType")
+                            .Invoke(instance, null),
+                }
+            );
 
             var getBuiltinCount = currentGroup.GetType().GetMethod("GetBuiltinCount");
             var getCustomCount = currentGroup.GetType().GetMethod("GetCustomCount");
             var getGameViewSize = currentGroup.GetType().GetMethod("GetGameViewSize");
 
-            int totalSizes = (int)getBuiltinCount.Invoke(currentGroup, null) + (int)getCustomCount.Invoke(currentGroup, null);
+            int totalSizes =
+                (int)getBuiltinCount.Invoke(currentGroup, null)
+                + (int)getCustomCount.Invoke(currentGroup, null);
 
             for (int i = 0; i < totalSizes; i++)
             {

@@ -1,11 +1,13 @@
 using System;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Shears.GraphViews.Editor
 {
+    [NoAutoStaticsCleanup]
     public static class GraphViewEditorUtil
     {
         private static readonly string GRAPH_VIEW_UNDO = "Graph View";
@@ -29,7 +31,8 @@ namespace Shears.GraphViews.Editor
         public static readonly string EdgeArrowSelectedClassName = "edgeArrowSelected";
         #endregion
 
-        public static StyleSheet GraphViewStyleSheet => Resources.Load<StyleSheet>($"{STYLE_SHEET_PATH}/GraphView");
+        public static StyleSheet GraphViewStyleSheet =>
+            Resources.Load<StyleSheet>($"{STYLE_SHEET_PATH}/GraphView");
 
         public static event Action UndoRedoEvent;
 
@@ -51,7 +54,11 @@ namespace Shears.GraphViews.Editor
             Undo.RecordObject(obj, name);
         }
 
-        public static void RecordAndSave(UnityEngine.Object obj, Action action, string actionName = "Undo Action")
+        public static void RecordAndSave(
+            UnityEngine.Object obj,
+            Action action,
+            string actionName = "Undo Action"
+        )
         {
             Record(obj, actionName);
 
@@ -95,7 +102,10 @@ namespace Shears.GraphViews.Editor
             var type = typeof(EditorWindow).Assembly.GetType("UnityEditor.InspectorWindow");
             var window = EditorWindow.GetWindow(type, false, null, false);
 
-            PropertyInfo info = type.GetProperty("isLocked", BindingFlags.Public | BindingFlags.Instance);
+            PropertyInfo info = type.GetProperty(
+                "isLocked",
+                BindingFlags.Public | BindingFlags.Instance
+            );
 
             return (bool)info.GetValue(window, null);
         }

@@ -1,14 +1,17 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Shears
 {
-    public static class PauseManager
+    [AutoStaticsCleanup]
+    public static partial class PauseManager
     {
-        public static event Action Paused;
-        public static event Action Unpaused;
-
         public static bool IsPaused { get; private set; }
+
+        public static event Action Paused;
+
+        public static event Action Unpaused;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetPause()

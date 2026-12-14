@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using Shears.Logging;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 namespace Shears.Graphics
 {
+    [NoAutoStaticsCleanup]
     public static class OutlineManager
     {
         private static readonly List<OutlineRenderPass> renderPasses = new();

@@ -48,7 +48,7 @@ namespace Shears.Editor
 
                 valueField.UnregisterCallback<GeometryChangedEvent>(initializeValueField);
 
-                valueLabel.text = property.displayName;
+                valueLabel.text = isGeneric ? property.displayName : string.Empty;
                 label.style.minWidth = 104.6f + hasValueField.contentRect.width;
 
                 if (isGeneric)

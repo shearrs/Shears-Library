@@ -3,12 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using Shears.Input;
 using Shears.Logging;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Shears.UI
 {
     [DefaultExecutionOrder(-1000), DisallowMultipleComponent]
+    [AutoStaticsCleanup]
     public partial class UIElementEventSystem : PersistentProtectedSingleton<UIElementEventSystem>
     {
         #region Variables

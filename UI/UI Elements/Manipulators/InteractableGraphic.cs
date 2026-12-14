@@ -1,5 +1,6 @@
 using Shears.Logging;
 using Shears.Tweens;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
 using UnityEngine.UI;
@@ -7,6 +8,7 @@ using UnityEngine.UI;
 namespace Shears.UI
 {
     [System.Serializable, MovedFrom(true, "Shears.UI", "Assembly-CSharp", "UIButton.ButtonGraphic")]
+    [NoAutoStaticsCleanup]
     public class InteractableGraphic
     {
         #region Variables

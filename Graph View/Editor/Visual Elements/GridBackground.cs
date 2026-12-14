@@ -1,17 +1,37 @@
 using Shears.Editor;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Shears.GraphViews.Editor
 {
+    [NoAutoStaticsCleanup]
     public class GridBackground : VisualElement
     {
-        private static readonly CustomStylePropertyDefault<float> SpacingProperty = new("--spacing", 25f);
-        private static readonly CustomStylePropertyDefault<int> LineWidthProperty = new("--line-width", 1);
-        private static readonly CustomStylePropertyDefault<int> ThickLineWidthProperty = new("--thick-line-width", 5);
-        private static readonly CustomStylePropertyDefault<int> ThickLineIntervalProperty = new("--thick-line-interval", 5);
-        private static readonly CustomStylePropertyDefault<Color> LineColorProperty = new("--line-color", new Color(0f, 0f, 0f, 0.18f));
-        private static readonly CustomStylePropertyDefault<Color> ThickLineColorProperty = new("--thick-line-color", new Color(0f, 0f, 0f, 0.38f));
+        private static readonly CustomStylePropertyDefault<float> SpacingProperty = new(
+            "--spacing",
+            25f
+        );
+        private static readonly CustomStylePropertyDefault<int> LineWidthProperty = new(
+            "--line-width",
+            1
+        );
+        private static readonly CustomStylePropertyDefault<int> ThickLineWidthProperty = new(
+            "--thick-line-width",
+            5
+        );
+        private static readonly CustomStylePropertyDefault<int> ThickLineIntervalProperty = new(
+            "--thick-line-interval",
+            5
+        );
+        private static readonly CustomStylePropertyDefault<Color> LineColorProperty = new(
+            "--line-color",
+            new Color(0f, 0f, 0f, 0.18f)
+        );
+        private static readonly CustomStylePropertyDefault<Color> ThickLineColorProperty = new(
+            "--thick-line-color",
+            new Color(0f, 0f, 0f, 0.38f)
+        );
 
         private readonly GraphView graphView;
 
@@ -35,21 +55,25 @@ namespace Shears.GraphViews.Editor
 
             generateVisualContent += GenerateVisualContent;
 
-            schedule.Execute(() =>
-            {
-                if (HasViewportChanged())
+            schedule
+                .Execute(() =>
                 {
-                    UpdateGrid();
-                    MarkDirtyRepaint();
-                }
-            }).Every(1);
+                    if (HasViewportChanged())
+                    {
+                        UpdateGrid();
+                        MarkDirtyRepaint();
+                    }
+                })
+                .Every(1);
         }
 
         private bool HasViewportChanged()
         {
             var transform = graphView.ViewTransform;
 
-            return viewPos != transform.Position || viewRot != transform.Rotation || viewScale != transform.Scale;
+            return viewPos != transform.Position
+                || viewRot != transform.Rotation
+                || viewScale != transform.Scale;
         }
 
         private void UpdateGrid()
@@ -70,15 +94,21 @@ namespace Shears.GraphViews.Editor
             float thickSpacing = spacing * thickLineInterval;
 
             Vector2 topLeft = this.ChangeCoordinatesTo(viewContainer, Vector2.zero);
-            topLeft -= new Vector2(topLeft.x % spacing, topLeft.y % spacing) + new Vector2(spacing, spacing);
+            topLeft -=
+                new Vector2(topLeft.x % spacing, topLeft.y % spacing)
+                + new Vector2(spacing, spacing);
 
             Vector2 topLeftThick = topLeft;
-            topLeftThick -= new Vector2(topLeft.x % thickSpacing, topLeft.y % thickSpacing) + new Vector2(thickSpacing, thickSpacing);
+            topLeftThick -=
+                new Vector2(topLeft.x % thickSpacing, topLeft.y % thickSpacing)
+                + new Vector2(thickSpacing, thickSpacing);
 
             topLeft = viewContainer.ChangeCoordinatesTo(this, topLeft);
             topLeftThick = viewContainer.ChangeCoordinatesTo(this, topLeftThick);
 
-            Vector2 scaledSpacing = spacing * new Vector2(viewContainerTransform.Scale.x, viewContainerTransform.Scale.y);
+            Vector2 scaledSpacing =
+                spacing
+                * new Vector2(viewContainerTransform.Scale.x, viewContainerTransform.Scale.y);
             float maxWidth = resolvedStyle.width;
             float maxHeight = resolvedStyle.height;
 
@@ -102,7 +132,13 @@ namespace Shears.GraphViews.Editor
             DrawLines(painter, thickLineWidth, thickLineColor);
         }
 
-        private void CreateVerticalLines(Painter2D painter, Vector2 startPos, float maxWidth, float maxHeight, float spacing)
+        private void CreateVerticalLines(
+            Painter2D painter,
+            Vector2 startPos,
+            float maxWidth,
+            float maxHeight,
+            float spacing
+        )
         {
             Vector2 currentPos = startPos;
 
@@ -115,7 +151,13 @@ namespace Shears.GraphViews.Editor
             }
         }
 
-        private void CreateHorizontalLines(Painter2D painter, Vector2 startPos, float maxWidth, float maxHeight, float spacing)
+        private void CreateHorizontalLines(
+            Painter2D painter,
+            Vector2 startPos,
+            float maxWidth,
+            float maxHeight,
+            float spacing
+        )
         {
             Vector2 currentPos = startPos;
 

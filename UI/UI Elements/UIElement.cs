@@ -1,15 +1,21 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using Shears.Logging;
 using Shears.Tweens;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Shears.UI
 {
     [DisallowMultipleComponent]
-    public class UIElement : ShearsBehaviour, IColorTweenable
+    public class UIElement : MonoBehaviour, IColorTweenable, ISHLoggable
     {
         #region Variables
+        [field: Header("Logging")]
+        [field: SerializeField]
+        public SHLogLevels LogLevels { get; set; } = SHLogUtil.Default;
+
         [Header("UIElement")]
         [SerializeField, Range(0, 1)]
         private float alpha = 1.0f;
@@ -530,5 +536,110 @@ namespace Shears.UI
             foreach (var child in Children)
                 child.isDirty = true;
         }
+
+        /// <inheritdoc cref="ISHLoggableLogger.Log"/>
+        [HideInCallstack]
+        public void Log(
+            object message,
+            Object context = null,
+            string prefix = "",
+            Color? color = null,
+            ISHLogFormatter formatter = null,
+            [CallerFilePath] string callerFilePath = "",
+            [CallerLineNumber] long callerLineNumber = 0
+        ) =>
+            ((ISHLoggable)this).Log(
+                message,
+                context,
+                prefix,
+                color,
+                formatter,
+                callerFilePath,
+                callerLineNumber
+            );
+
+        /// <inheritdoc cref="ISHLoggableLogger.LogVerbose"/>
+        [HideInCallstack]
+        public void LogVerbose(
+            object message,
+            Object context = null,
+            string prefix = "",
+            Color? color = null,
+            ISHLogFormatter formatter = null,
+            [CallerFilePath] string callerFilePath = "",
+            [CallerLineNumber] long callerLineNumber = 0
+        ) =>
+            ((ISHLoggable)this).LogVerbose(
+                message,
+                context,
+                prefix,
+                color,
+                formatter,
+                callerFilePath,
+                callerLineNumber
+            );
+
+        /// <inheritdoc cref="ISHLoggableLogger.LogWarning"/>
+        [HideInCallstack]
+        public void LogWarning(
+            object message,
+            Object context = null,
+            string prefix = "",
+            Color? color = null,
+            ISHLogFormatter formatter = null,
+            [CallerFilePath] string callerFilePath = "",
+            [CallerLineNumber] long callerLineNumber = 0
+        ) =>
+            ((ISHLoggable)this).LogWarning(
+                message,
+                context,
+                prefix,
+                color,
+                formatter,
+                callerFilePath,
+                callerLineNumber
+            );
+
+        /// <inheritdoc cref="ISHLoggableLogger.LogError"/>
+        [HideInCallstack]
+        public void LogError(
+            object message,
+            Object context = null,
+            string prefix = "",
+            Color? color = null,
+            ISHLogFormatter formatter = null,
+            [CallerFilePath] string callerFilePath = "",
+            [CallerLineNumber] long callerLineNumber = 0
+        ) =>
+            ((ISHLoggable)this).LogError(
+                message,
+                context,
+                prefix,
+                color,
+                formatter,
+                callerFilePath,
+                callerLineNumber
+            );
+
+        /// <inheritdoc cref="ISHLoggableLogger.LogFatal"/>
+        [HideInCallstack]
+        public void LogFatal(
+            object message,
+            Object context = null,
+            string prefix = "",
+            Color? color = null,
+            ISHLogFormatter formatter = null,
+            [CallerFilePath] string callerFilePath = "",
+            [CallerLineNumber] long callerLineNumber = 0
+        ) =>
+            ((ISHLoggable)this).LogFatal(
+                message,
+                context,
+                prefix,
+                color,
+                formatter,
+                callerFilePath,
+                callerLineNumber
+            );
     }
 }

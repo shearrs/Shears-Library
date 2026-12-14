@@ -3,11 +3,13 @@ using System.Collections.Generic;
 using Shears.Input;
 using Shears.Logging;
 using Shears.Signals;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Shears.GameConsole
 {
-    public class GameConsole : PersistentProtectedSingleton<GameConsole>
+    [AutoStaticsCleanup]
+    public partial class GameConsole : PersistentProtectedSingleton<GameConsole>
     {
         #region Variables
         private const string INPUT_MAP_PATH = "Shears Library/Game Console/GameConsole_InputMap";

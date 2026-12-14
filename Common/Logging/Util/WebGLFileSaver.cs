@@ -1,7 +1,9 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Shears.Logging
 {
+    [NoAutoStaticsCleanup]
     public class WebGLFileSaver
     {
 #if UNITY_WEBGL && !UNITY_EDITOR

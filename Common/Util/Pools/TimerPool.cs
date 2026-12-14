@@ -1,17 +1,13 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Shears
 {
-    public static class TimerPool
+    public static partial class TimerPool
     {
+        [AutoStaticsCleanup]
         private static readonly List<Timer> pool = new();
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Initialize()
-        {
-            pool.Clear();
-        }
 
         public static Timer Get(float time = 1.0f)
         {

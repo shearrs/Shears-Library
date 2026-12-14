@@ -1,7 +1,9 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Shears
 {
+    [NoAutoStaticsCleanup]
     public abstract class SingletonBase : MonoBehaviour
     {
         protected static bool CanCreateInstance { get; set; }
@@ -19,6 +21,7 @@ namespace Shears
     /// </summary>
     /// <typeparam name="T">The type of class that inherits from this.</typeparam>
     [DefaultExecutionOrder(-100)]
+    [NoAutoStaticsCleanup]
     public abstract class ProtectedSingleton<T> : SingletonBase
         where T : SingletonBase
     {

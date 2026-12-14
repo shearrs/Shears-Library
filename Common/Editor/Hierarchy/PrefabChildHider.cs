@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -6,13 +7,15 @@ using UnityEngine.SceneManagement;
 
 namespace Shears.Editor
 {
-    [InitializeOnLoad]
+    [InitializeOnLoad, NoAutoStaticsCleanup]
     public class PrefabChildHider
     {
         private static readonly Dictionary<GameObject, List<GameObject>> hiddenChildren = new();
 
         static PrefabChildHider()
         {
+            hiddenChildren.Clear();
+
             EditorApplication.hierarchyWindowItemByEntityIdOnGUI += HideChildren;
             EditorSceneManager.activeSceneChangedInEditMode += OnSceneLoaded;
             PrefabStage.prefabStageOpened += OnPrefabOpened;
@@ -44,7 +47,7 @@ namespace Shears.Editor
 
         private static void HideChildren(EntityId entityID, Rect selectionRect)
         {
-            if (!ShearsSettings.instance.HidePrefabChildren)
+            if (!ShearsSettings.HidePrefabChildren)
             {
                 if (hiddenChildren.Count == 0)
                     return;
