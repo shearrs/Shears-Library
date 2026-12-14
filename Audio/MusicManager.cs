@@ -194,9 +194,9 @@ namespace Shears.Audio
 
         private MusicGroup CreateMusicGroup(IReadOnlyList<MusicClip> clips)
         {
-            var sources = new List<AudioSource>(new AudioSource[clips.Count]);
+            var sources = new List<AudioSource>();
             for (int i = 0; i < clips.Count; i++)
-                sources[i] = audioSourcePool.Get();
+                sources.Add(audioSourcePool.Get());
 
             var group = new MusicGroup(clips, sources);
 
