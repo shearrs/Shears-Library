@@ -42,8 +42,8 @@ namespace Shears.Audio
                 CleanUpActiveGroup();
 
             activeGroup = group;
-            activeGroup.PlayAutomaticClips();
             activeGroup.IsActive = true;
+            activeGroup.PlayAutomaticClips();
 
             return group;
         }
@@ -72,9 +72,9 @@ namespace Shears.Audio
             fadeInTokenSource = new();
 
             activeGroup = group;
+            activeGroup.IsActive = true;
             activeGroup.SetVolumePercentage(0.0f);
             activeGroup.PlayAutomaticClips();
-            activeGroup.IsActive = true;
 
             await FadeInAsync(group, duration, fadeInTokenSource.Token);
 
@@ -196,7 +196,7 @@ namespace Shears.Audio
         {
             var sources = new List<AudioSource>();
             for (int i = 0; i < clips.Count; i++)
-                sources[i] = audioSourcePool.Get();
+                sources.Add(audioSourcePool.Get());
 
             var group = new MusicGroup(clips, sources);
 
