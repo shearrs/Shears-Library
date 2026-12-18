@@ -277,12 +277,19 @@ namespace Shears.Editor
 
         private static void UpdateIcon(GameObject gameObject)
         {
-            if (
-                !viewItems.TryGetValue(gameObject, out var item)
-                || item == null
-                || item.RowContainer == null
-            )
+            if (!viewItems.TryGetValue(gameObject, out var item))
                 return;
+
+            if (
+                item == null
+                || item.RowContainer == null
+                || item.Node == HierarchyNode.Null
+                || !view.Source.Exists(item.Node)
+            )
+            {
+                viewItems.Remove(gameObject);
+                return;
+            }
 
             using DisposableList<Component> components = CollectionUtil.GetPooled<Component>();
             GetComponentsForObject(gameObject, components);
@@ -470,8 +477,9 @@ namespace Shears.Editor
         private static bool IsExpanded(HierarchyViewItem item)
         {
             var current = item.Node;
+            var source = view.Source;
 
-            while (current != HierarchyNode.Null)
+            while (current != HierarchyNode.Null && source.Exists(current))
             {
                 if (!view.IsExpanded(current))
                     return false;
