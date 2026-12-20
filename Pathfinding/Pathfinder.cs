@@ -614,6 +614,7 @@ namespace Shears.Pathfinding
             if (
                 !drawGizmos
                 || grid == null
+                || entity == null
                 || entityPath == null
                 || path == null
                 || initializeBehaviour == null

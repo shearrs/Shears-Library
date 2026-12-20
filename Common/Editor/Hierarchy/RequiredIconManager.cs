@@ -44,6 +44,10 @@ namespace Shears.Editor
             }
 
             var attributeFields = TypeCache.GetFieldsWithAttribute<RequiredAttribute>();
+            var validTypes = CurrentAssemblies
+                .GetLoadedAssemblies()
+                .SelectMany(assembly => assembly.GetTypes())
+                .Where(type => !type.IsAbstract);
 
             foreach (var field in attributeFields)
             {
@@ -56,14 +60,9 @@ namespace Shears.Editor
                 }
 
                 var attribute = field.GetCustomAttribute<RequiredAttribute>();
-                var derivedTypes = CurrentAssemblies
-                    .GetLoadedAssemblies()
-                    .SelectMany(assembly => assembly.GetTypes())
-                    .Where(type =>
-                        declaringType.IsAssignableFrom(type)
-                        && type != declaringType
-                        && !type.IsAbstract
-                    );
+                var derivedTypes = validTypes.Where(type =>
+                    declaringType.IsAssignableFrom(type) && type != declaringType
+                );
 
                 nameAttributeList.Add((field.Name, attribute));
 
@@ -97,6 +96,8 @@ namespace Shears.Editor
             {
                 var type = stream.GetEventType(i);
                 GameObject gameObject = null;
+
+                Debug.Log("type: " + type);
 
                 switch (type)
                 {
