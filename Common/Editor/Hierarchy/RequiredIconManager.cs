@@ -28,53 +28,67 @@ namespace Shears.Editor
         private static readonly Dictionary<GameObject, HashSet<Component>> targetComponents = new();
         private static readonly Dictionary<GameObject, HierarchyViewItem> viewItems = new();
         private static readonly List<GameObject> rootObjects = new();
-        private static readonly Texture2D errorIcon;
+        private static Texture2D errorIcon;
         private static HierarchyView view;
+
+        private static Texture2D ErrorIcon
+        {
+            get
+            {
+                if (errorIcon == null)
+                {
+                    errorIcon = Resources.Load<Texture2D>(ICON_PATH);
+
+                    if (errorIcon == null)
+                    {
+                        SHLogger.LogError(
+                            $"Failed to load required error icon at path: 'Resources/{ICON_PATH}'."
+                        );
+                        return null;
+                    }
+                }
+
+                return errorIcon;
+            }
+        }
 
         static RequiredIconManager()
         {
-            errorIcon = Resources.Load<Texture2D>(ICON_PATH);
-
-            if (errorIcon == null)
-            {
-                SHLogger.LogError(
-                    $"Failed to load required error icon at path: 'Resources/{ICON_PATH}'."
-                );
-                return;
-            }
-
             var attributeFields = TypeCache.GetFieldsWithAttribute<RequiredAttribute>();
-            var validTypes = CurrentAssemblies
-                .GetLoadedAssemblies()
-                .SelectMany(assembly => assembly.GetTypes())
-                .Where(type => !type.IsAbstract);
+
+            if (attributeFields.Count == 0)
+                return;
+
+            var fieldsByDeclaringType =
+                new Dictionary<Type, List<(string name, RequiredAttribute attribute)>>();
 
             foreach (var field in attributeFields)
             {
                 var declaringType = field.DeclaringType;
 
-                if (!targetTypes.TryGetValue(declaringType, out var nameAttributeList))
+                if (declaringType == null)
+                    continue;
+
+                if (!fieldsByDeclaringType.TryGetValue(declaringType, out var list))
                 {
-                    nameAttributeList = new();
-                    targetTypes[declaringType] = nameAttributeList;
+                    list = new();
+                    fieldsByDeclaringType[declaringType] = list;
                 }
 
-                var attribute = field.GetCustomAttribute<RequiredAttribute>();
-                var derivedTypes = validTypes.Where(type =>
-                    declaringType.IsAssignableFrom(type) && type != declaringType
-                );
+                list.Add((field.Name, field.GetCustomAttribute<RequiredAttribute>()));
+            }
 
-                nameAttributeList.Add((field.Name, attribute));
+            foreach (var (type, fields) in fieldsByDeclaringType)
+            {
+                if (!type.IsAbstract)
+                    AddFieldsToTarget(type, fields);
+
+                var derivedTypes = TypeCache.GetTypesDerivedFrom(type);
 
                 foreach (var derivedType in derivedTypes)
                 {
-                    if (!targetTypes.TryGetValue(derivedType, out var childNameAttributeList))
-                    {
-                        childNameAttributeList = new();
-                        targetTypes[derivedType] = childNameAttributeList;
-                    }
-
-                    childNameAttributeList.Add((field.Name, attribute));
+                    if (!derivedType.IsAbstract)
+                        AddFieldsToTarget(derivedType, fields);
                 }
             }
 
@@ -85,6 +99,20 @@ namespace Shears.Editor
             HierarchyWindow.BindView += OnBindView;
 
             InitializeAllObjects();
+        }
+
+        private static void AddFieldsToTarget(
+            Type type,
+            List<(string name, RequiredAttribute attribute)> fields
+        )
+        {
+            if (!targetTypes.TryGetValue(type, out var list))
+            {
+                list = new(fields.Count);
+                targetTypes[type] = list;
+            }
+
+            list.AddRange(fields);
         }
 
         private static void OnObjectsChanged(ref ObjectChangeEventStream stream)
@@ -193,7 +221,8 @@ namespace Shears.Editor
             if (!ShouldUpdate())
                 return;
 
-            using DisposableList<Component> components = CollectionUtil.GetPooled<Component>();
+            using DisposableList<Component> components =
+                CollectionUtil.GetDisposableList<Component>();
             gameObject.GetComponentsInChildren(true, components);
 
             static void tryRegisterComponent(Component component)
@@ -292,7 +321,8 @@ namespace Shears.Editor
                 return;
             }
 
-            using DisposableList<Component> components = CollectionUtil.GetPooled<Component>();
+            using DisposableList<Component> components =
+                CollectionUtil.GetDisposableList<Component>();
             GetComponentsForObject(gameObject, components);
 
             VisualElement icon = item.RowContainer.Query(ICON_NAME);
@@ -324,7 +354,7 @@ namespace Shears.Editor
                         name = ICON_NAME,
                         tooltip =
                             $"Property at path '{propertyPath}' is unassigned on component '{componentType.Name}'.",
-                        image = errorIcon,
+                        image = ErrorIcon,
                         style = { position = Position.Absolute, left = 42 },
                         pickingMode = PickingMode.Position,
                     };

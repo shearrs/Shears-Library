@@ -122,7 +122,8 @@ namespace Shears.Editor
 
             if (fields.Length == 0)
             {
-                using DisposableList<string> iteratedFields = CollectionUtil.GetPooled<string>();
+                using DisposableList<string> iteratedFields =
+                    CollectionUtil.GetDisposableList<string>();
 
                 var iterator = wrappedSO.GetIterator();
 

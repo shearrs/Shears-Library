@@ -7,7 +7,7 @@ namespace Shears
     /// <summary>
     /// Base class for an optional value. Should use the generic version instead.
     /// </summary>
-    [System.Serializable]
+    [Serializable]
     public abstract class Option
     {
         [SerializeField]
@@ -143,11 +143,6 @@ namespace Shears
             HasValue = true;
         }
 
-        /// <summary>
-        /// Get the value from this <see cref="Option"/> or a default value if it has none.
-        /// </summary>
-        /// <param name="defaultValue">The fallback default value.</param>
-        /// <returns>Either the <see cref="Option"/>'s value or the default value.</returns>
         public T GetValueOrDefault(T defaultValue)
         {
             if (HasValue)
@@ -168,5 +163,12 @@ namespace Shears
 
         /// <inheritdoc cref="Option{T}.Value"/>
         public T Value { get; }
+
+        /// <summary>
+        /// Get the value from this <see cref="Option"/> or a default value if it has none.
+        /// </summary>
+        /// <param name="defaultValue">The fallback default value.</param>
+        /// <returns>Either the <see cref="Option"/>'s value or the default value.</returns>
+        public T GetValueOrDefault(T defaultValue);
     }
 }

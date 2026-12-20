@@ -87,9 +87,9 @@ namespace Shears.Editor
             int fieldOffset = 0
         )
         {
-            using DisposableList<Type> types = CollectionUtil.GetPooled<Type>();
+            using DisposableList<Type> types = CollectionUtil.GetDisposableList<Type>();
             using DisposableList<FieldInfo> serializedFields =
-                CollectionUtil.GetPooled<FieldInfo>();
+                CollectionUtil.GetDisposableList<FieldInfo>();
             using DisposableDictionary<string, int> fieldIndex = CollectionUtil.GetPooled<
                 string,
                 int

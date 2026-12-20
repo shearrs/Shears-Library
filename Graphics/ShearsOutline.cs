@@ -20,46 +20,23 @@ namespace Shears.Graphics
         private static readonly int PALETTE_ID = Shader.PropertyToID("_ColorPalette");
         private static readonly int SPREAD_ID = Shader.PropertyToID("_Spread");
 
-        [Header("Shaders")]
-        [SerializeField, ReadOnly]
+        [SerializeField, HideInInspector]
         private Shader stencilShader;
 
-        [SerializeField, ReadOnly]
+        [SerializeField, HideInInspector]
         private Shader outlineShader;
 
-        [SerializeField, ReadOnly]
+        [SerializeField, HideInInspector]
         private Shader fillShader;
 
-        [Header("Outline")]
         [SerializeField]
-        private Option<Color> color = new(UnityEngine.Color.white);
+        private bool useDataObject = false;
 
-        [SerializeField]
-        private float width = 3.0f;
+        [SerializeField, ShowIf(nameof(useDataObject))]
+        private ShearsOutlineDataObject dataObject;
 
-        [SerializeField]
-        private OutlineDrawMode drawMode = OutlineDrawMode.Visible;
-
-        [Header("Fill")]
-        [SerializeField]
-        private Option<Color> fillColor = new();
-
-        [SerializeField]
-        private OutlineFillMode fillMode = OutlineFillMode.Add;
-
-        [Header("Palette")]
-        [SerializeField]
-        private Texture3D colorPalette;
-
-        [SerializeField, Range(0, 1)]
-        private float ditherStrength = 0.1f;
-
-        [Header("Drawing Settings")]
-        [SerializeField]
-        private bool screenSpace = false;
-
-        [SerializeField, Range(1, 255)]
-        private int stencilReference = 1;
+        [SerializeField, Foldout(false), ShowIf(nameof(useDataObject), false)]
+        private ShearsOutlineData data = new();
 
         [SerializeField]
         private List<Renderer> renderers = new();
@@ -74,47 +51,21 @@ namespace Shears.Graphics
         private float? previousDitherStrength;
         private bool? previousScreenSpace;
 
+        private IShearsOutlineData Data => useDataObject ? dataObject : data;
+
         internal Material StencilMaterial { get; private set; }
         internal Material OutlineMaterial { get; private set; }
         internal Material FillMaterial { get; private set; }
 
-        public Option<Color> Color => color;
-        public float Width
-        {
-            get => width;
-            set => width = value;
-        }
-        public OutlineDrawMode DrawMode
-        {
-            get => drawMode;
-            set => drawMode = value;
-        }
-        public Option<Color> FillColor => fillColor;
-        public OutlineFillMode FillMode
-        {
-            get => fillMode;
-            set => fillMode = value;
-        }
-        public Texture3D ColorPalette
-        {
-            get => colorPalette;
-            set => colorPalette = value;
-        }
-        public float DitherStrength
-        {
-            get => ditherStrength;
-            set => ditherStrength = Mathf.Clamp01(value);
-        }
-        public bool ScreenSpace
-        {
-            get => screenSpace;
-            set => screenSpace = value;
-        }
-        public int StencilReference
-        {
-            get => stencilReference;
-            set => stencilReference = Mathf.Clamp(value, 1, 255);
-        }
+        public IReadOnlyOption<Color> Color => Data.Color;
+        public float Width => Data.Width;
+        public OutlineDrawMode DrawMode => Data.DrawMode;
+        public IReadOnlyOption<Color> FillColor => Data.FillColor;
+        public OutlineFillMode FillMode => Data.FillMode;
+        public Texture3D ColorPalette => Data.ColorPalette;
+        public float DitherStrength => Data.DitherStrength;
+        public bool ScreenSpace => Data.ScreenSpace;
+        public int StencilReference => Data.StencilReference;
         public IReadOnlyList<Renderer> Renderers => renderers;
 
         private void Reset()
@@ -151,18 +102,33 @@ namespace Shears.Graphics
                 CoreUtils.Destroy(FillMaterial);
         }
 
+        public void Enable() => enabled = true;
+
+        public void Disable() => enabled = false;
+
         public void AddRenderer(Renderer renderer) => renderers.Add(renderer);
 
         public bool RemoveRenderer(Renderer renderer) => renderers.Remove(renderer);
 
-        public float GetTargetWidth() => DrawMode == OutlineDrawMode.Silhouette ? 0 : Width;
+        public float GetTargetWidth()
+        {
+            var drawMode = useDataObject ? dataObject.DrawMode : DrawMode;
+            var width = useDataObject ? dataObject.Width : Width;
+
+            return drawMode == OutlineDrawMode.Silhouette ? 0 : width;
+        }
 
         internal void UpdateMaterials()
         {
             var color = Color.GetValueOrDefault(UnityEngine.Color.clear);
-            var fillColor = FillColor.GetValueOrDefault(UnityEngine.Color.clear);
             float width = GetTargetWidth();
-            bool drawScreenSpace = screenSpace && drawMode != OutlineDrawMode.Silhouette;
+            var drawMode = DrawMode;
+            var fillColor = FillColor.GetValueOrDefault(UnityEngine.Color.clear);
+            var fillMode = FillMode;
+            var colorPalette = ColorPalette;
+            float ditherStrength = DitherStrength;
+            bool drawScreenSpace = ScreenSpace && drawMode != OutlineDrawMode.Silhouette;
+            int stencilReference = StencilReference;
 
             if (stencilReference != previousStencilReference)
             {
@@ -227,7 +193,7 @@ namespace Shears.Graphics
         /// <param name="outlineMaterial">The material for drawing the outline.</param>
         private void SetDrawMode()
         {
-            switch (drawMode)
+            switch (DrawMode)
             {
                 default:
                 case OutlineDrawMode.Always:
@@ -261,12 +227,12 @@ namespace Shears.Graphics
                     break;
             }
 
-            previousDrawMode = drawMode;
+            previousDrawMode = DrawMode;
         }
 
         private void SetFillMode()
         {
-            switch (fillMode)
+            switch (FillMode)
             {
                 default:
                 case OutlineFillMode.Add:
@@ -279,7 +245,7 @@ namespace Shears.Graphics
                     break;
             }
 
-            previousFillMode = fillMode;
+            previousFillMode = FillMode;
         }
     }
 }

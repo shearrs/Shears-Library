@@ -70,7 +70,6 @@ namespace Shears.Editor
             };
 
             bool isArray = false;
-
             void onValueChanged(SerializedProperty parentProperty, SerializedObject parentObject)
             {
                 bool isValid = true;
@@ -132,41 +131,6 @@ namespace Shears.Editor
             onValueChanged(parentProperty, targetProperty.serializedObject);
 
             return root;
-        }
-
-        public override void OnGUI(
-            Rect position,
-            SerializedProperty targetProperty,
-            GUIContent label
-        )
-        {
-            var comparisons = GetComparisons(targetProperty);
-
-            bool isValid = true;
-            var parentProperty = targetProperty.FindParentProperty();
-
-            foreach (var comparison in comparisons)
-            {
-                if (parentProperty != null)
-                {
-                    if (!comparison.Evaluate(parentProperty))
-                    {
-                        isValid = false;
-                        break;
-                    }
-                }
-                else
-                {
-                    if (!comparison.Evaluate(targetProperty.serializedObject))
-                    {
-                        isValid = false;
-                        break;
-                    }
-                }
-            }
-
-            if (isValid)
-                EditorGUI.PropertyField(position, targetProperty, label);
         }
 
         private SerializedProperty GetConditionProperty(

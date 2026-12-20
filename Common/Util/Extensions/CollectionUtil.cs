@@ -166,7 +166,7 @@ namespace Shears
             HashSetPool<T>.Release(set);
         }
 
-        public static DisposableList<T> GetPooled<T>()
+        public static DisposableList<T> GetDisposableList<T>()
         {
             return DisposableListPool<T>.Get();
         }
