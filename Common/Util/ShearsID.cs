@@ -8,10 +8,10 @@ namespace Shears
     public struct ShearsID
     {
         [SerializeField]
-        private long mostSignificantBits;
+        private ulong mostSignificantBits;
 
         [SerializeField]
-        private long leastSignificantBits;
+        private ulong leastSignificantBits;
 
         public static ShearsID Create()
         {
@@ -19,7 +19,7 @@ namespace Shears
             var guid = Guid.NewGuid();
 
             var guidSpan = MemoryMarshal.CreateReadOnlySpan(ref guid, 1);
-            var longSpan = MemoryMarshal.Cast<Guid, long>(guidSpan);
+            var longSpan = MemoryMarshal.Cast<Guid, ulong>(guidSpan);
 
             id.mostSignificantBits = longSpan[0];
             id.leastSignificantBits = longSpan[1];

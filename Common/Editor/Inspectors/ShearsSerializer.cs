@@ -253,6 +253,8 @@ namespace Shears.Editor
                     container.Add(VisualElementEditorUtil.CreateHeader(header.header));
                 else if (attribute is ReadOnlyAttribute)
                     container.enabledSelf = false;
+                else if (attribute is ShowIfAttribute showIf)
+                    ShowIfPropertyDrawer.Decorate(property, container, showIf);
             }
         }
     }

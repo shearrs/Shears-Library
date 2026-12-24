@@ -35,6 +35,9 @@ namespace Shears.Graphics
         [SerializeField, ShowIf(nameof(useDataObject))]
         private ShearsOutlineDataObject dataObject;
 
+        [SerializeField, ShowIf(nameof(useDataObject))]
+        private Option<int> stencilOverride = new();
+
         [SerializeField, Foldout(false), ShowIf(nameof(useDataObject), false)]
         private ShearsOutlineData data = new();
 
@@ -65,7 +68,8 @@ namespace Shears.Graphics
         public Texture3D ColorPalette => Data.ColorPalette;
         public float DitherStrength => Data.DitherStrength;
         public bool ScreenSpace => Data.ScreenSpace;
-        public int StencilReference => Data.StencilReference;
+        public int StencilReference =>
+            stencilOverride.HasValue ? stencilOverride.Value : Data.StencilReference;
         public IReadOnlyList<Renderer> Renderers => renderers;
 
         private void Reset()

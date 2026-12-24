@@ -7,20 +7,24 @@ using UnityEngine;
 
 namespace Shears.Editor
 {
+    [NoAutoStaticsCleanup]
     public static partial class PropertyDrawerUtil
     {
-        [NoAutoStaticsCleanup]
         private static readonly HashSet<string> UNITY_GENERIC_TYPES = new() { "UnityEvent" };
 
-        [AutoStaticsCleanup]
         private static readonly HashSet<Type> drawerTypes = new();
 
-        [AutoStaticsCleanup]
         private static readonly List<Type> inheritedDrawerTypes = new();
 
+        private static bool isExitingPlayMode = false;
+
+        [OnEnteringPlayMode]
         [InitializeOnLoadMethod]
         private static void Initialize()
         {
+            drawerTypes.Clear();
+            inheritedDrawerTypes.Clear();
+
             var typeField = typeof(CustomPropertyDrawer).GetField(
                 "m_Type",
                 BindingFlags.NonPublic | BindingFlags.Instance
@@ -30,7 +34,9 @@ namespace Shears.Editor
                 BindingFlags.NonPublic | BindingFlags.Instance
             );
 
-            foreach (var drawerType in TypeCache.GetTypesDerivedFrom<PropertyDrawer>())
+            var cachedDrawerTypes = TypeCache.GetTypesDerivedFrom<PropertyDrawer>();
+
+            foreach (var drawerType in cachedDrawerTypes)
             {
                 if (drawerType.IsAbstract)
                     continue;
@@ -60,8 +66,20 @@ namespace Shears.Editor
             }
         }
 
+        [OnExitingPlayMode]
+        private static void OnExitingPlayMode()
+        {
+            isExitingPlayMode = true;
+        }
+
         public static bool HasCustomPropertyDrawer(SerializedProperty property)
         {
+            if (isExitingPlayMode)
+            {
+                Initialize();
+                isExitingPlayMode = false;
+            }
+
             if (property == null)
                 return false;
             else if (UNITY_GENERIC_TYPES.Contains(property.type))

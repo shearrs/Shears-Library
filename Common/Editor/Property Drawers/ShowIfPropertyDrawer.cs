@@ -57,83 +57,16 @@ namespace Shears.Editor
             }
         }
 
-        public override VisualElement CreatePropertyGUI(SerializedProperty targetProperty)
+        public override VisualElement CreatePropertyGUI(SerializedProperty property)
         {
-            var root = new VisualElement();
-            var parentProperty = targetProperty.FindParentProperty();
+            var propertyField = new PropertyField(property) { name = property.displayName };
 
-            var comparisons = GetComparisons(targetProperty);
+            Decorate(property, propertyField, attribute as ShowIfAttribute);
 
-            var propertyField = new PropertyField(targetProperty)
-            {
-                name = targetProperty.displayName,
-            };
-
-            bool isArray = false;
-            void onValueChanged(SerializedProperty parentProperty, SerializedObject parentObject)
-            {
-                bool isValid = true;
-
-                foreach (var comparison in comparisons)
-                {
-                    if (parentProperty != null)
-                    {
-                        if (!comparison.Evaluate(parentProperty))
-                        {
-                            isValid = false;
-                            break;
-                        }
-                    }
-                    else
-                    {
-                        if (!comparison.Evaluate(parentObject))
-                        {
-                            isValid = false;
-                            break;
-                        }
-                    }
-                }
-
-                VisualElement targetElement = propertyField;
-
-                if (isArray)
-                {
-                    while (targetElement != null && targetElement is not ListView)
-                        targetElement = targetElement.parent;
-                }
-
-                if (targetElement == null)
-                    return;
-
-                if (isValid)
-                    targetElement.style.display = DisplayStyle.Flex;
-                else if (root.Children().Contains(propertyField))
-                    targetElement.style.display = DisplayStyle.None;
-            }
-
-            root.Add(propertyField);
-
-            if (
-                parentProperty != null
-                && targetProperty.propertyPath == $"{parentProperty.name}.Array.data[0]"
-            )
-            {
-                targetProperty = parentProperty;
-                parentProperty = targetProperty.FindParentProperty();
-                isArray = true;
-            }
-
-            root.TrackSerializedObjectValue(
-                targetProperty.serializedObject,
-                _ => onValueChanged(parentProperty, targetProperty.serializedObject)
-            );
-
-            onValueChanged(parentProperty, targetProperty.serializedObject);
-
-            return root;
+            return propertyField;
         }
 
-        private SerializedProperty GetConditionProperty(
+        private static SerializedProperty GetConditionProperty(
             SerializedProperty targetProperty,
             string conditionName
         )
@@ -160,9 +93,11 @@ namespace Shears.Editor
             return serializedObject.FindProperty(conditionName);
         }
 
-        private List<Comparison> GetComparisons(SerializedProperty targetProperty)
+        private static List<Comparison> GetComparisons(
+            SerializedProperty property,
+            ShowIfAttribute attribute
+        )
         {
-            var attribute = this.attribute as ShowIfAttribute;
             var comparisons = new List<Comparison>();
 
             foreach (var condition in attribute.Conditions)
@@ -173,13 +108,11 @@ namespace Shears.Editor
                 if (negate)
                     name = name[1..];
 
-                var conditionProperty = GetConditionProperty(targetProperty, name);
+                var conditionProperty = GetConditionProperty(property, name);
 
                 if (conditionProperty == null)
                 {
-                    Debug.LogError(
-                        $"Could not find property {name} in {targetProperty.displayName}!"
-                    );
+                    Debug.LogError($"Could not find property {name} in {property.displayName}!");
                     return comparisons;
                 }
 
@@ -187,6 +120,76 @@ namespace Shears.Editor
             }
 
             return comparisons;
+        }
+
+        public static void Decorate(
+            SerializedProperty property,
+            VisualElement container,
+            ShowIfAttribute attribute
+        )
+        {
+            var parentProperty = property.FindParentProperty();
+            var comparisons = GetComparisons(property, attribute);
+
+            bool isArray = false;
+
+            void onValueChanged(SerializedProperty parentProperty, SerializedObject parentObject)
+            {
+                bool isValid = true;
+
+                foreach (var comparison in comparisons)
+                {
+                    if (parentProperty != null)
+                    {
+                        if (!comparison.Evaluate(parentProperty))
+                        {
+                            isValid = false;
+                            break;
+                        }
+                    }
+                    else
+                    {
+                        if (!comparison.Evaluate(parentObject))
+                        {
+                            isValid = false;
+                            break;
+                        }
+                    }
+                }
+
+                var targetElement = container;
+
+                if (isArray)
+                {
+                    while (targetElement != null && targetElement is not ListView)
+                        targetElement = targetElement.parent;
+                }
+
+                if (targetElement == null)
+                    return;
+
+                if (isValid)
+                    targetElement.style.display = DisplayStyle.Flex;
+                else
+                    targetElement.style.display = DisplayStyle.None;
+            }
+
+            if (
+                parentProperty != null
+                && property.propertyPath == $"{parentProperty.name}.Array.data[0]"
+            )
+            {
+                property = parentProperty;
+                parentProperty = property.FindParentProperty();
+                isArray = true;
+            }
+
+            container.TrackSerializedObjectValue(
+                property.serializedObject,
+                _ => onValueChanged(parentProperty, property.serializedObject)
+            );
+
+            onValueChanged(parentProperty, property.serializedObject);
         }
     }
 }
